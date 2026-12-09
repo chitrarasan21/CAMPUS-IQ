@@ -1,0 +1,10 @@
+fastapi==0.128.8
+uvicorn==0.39.0
+sqlalchemy==2.0.59
+pydantic==2.13.5
+httpx==0.28.1
+python-multipart==0.0.20
+pyjwt==2.15.1
+pypdf==6.21.4
+numpy==2.0.2
+python-dotenv==1.2.1

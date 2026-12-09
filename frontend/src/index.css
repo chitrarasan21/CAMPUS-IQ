@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: #f4f7fb;
+    color: #0f172a;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  .dark body {
+    background-color: #060b19;
+    color: #f1f5f9;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', monospace;
+  }
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  box-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
+}
+
+.dark .glass-card {
+  background: rgba(13, 21, 44, 0.72);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(139, 92, 246, 0.18);
+  box-shadow: 0 18px 42px -16px rgba(2, 6, 23, 0.75);
+}
+
+.brand-gradient {
+  background: linear-gradient(135deg, #7c3aed 0%, #ec4899 100%);
+}
+
+.brand-gradient-text {
+  background: linear-gradient(135deg, #a78bfa 0%, #f472b6 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.navy-mesh {
+  background-image:
+    radial-gradient(at 15% 15%, rgba(124, 58, 237, 0.16) 0px, transparent 50%),
+    radial-gradient(at 85% 20%, rgba(236, 72, 153, 0.14) 0px, transparent 45%),
+    radial-gradient(at 50% 90%, rgba(56, 189, 248, 0.08) 0px, transparent 55%);
+}
