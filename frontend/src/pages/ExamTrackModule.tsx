@@ -5,6 +5,7 @@ import { InstitutionalConfigItem, StudyPlanItem } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { PracticeRunner } from '../components/PracticeRunner';
 import { MarkdownBlock } from '../components/MarkdownBlock';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 interface ExamTrackModuleProps {
   track: 'cat' | 'mat';
@@ -17,7 +18,7 @@ export const ExamTrackModule: React.FC<ExamTrackModuleProps> = ({ track }) => {
 
   const [overview, setOverview] = useState<any>(null);
   const [studyItems, setStudyItems] = useState<StudyPlanItem[]>([]);
-  const [tab, setTab] = useState<'syllabus' | 'practice' | 'planner'>('syllabus');
+  const [tab, setTab] = useState<'syllabus' | 'videos' | 'practice' | 'planner'>('syllabus');
   const [newTaskTitle, setNewTaskTitle] = useState('');
   const [newTaskDate, setNewTaskDate] = useState(new Date().toISOString().slice(0, 10));
   const [roadmapMd, setRoadmapMd] = useState('');
@@ -116,9 +117,10 @@ export const ExamTrackModule: React.FC<ExamTrackModuleProps> = ({ track }) => {
             </div>
           </div>
 
-          <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+          <div className="flex flex-wrap gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
             {[
               { id: 'syllabus', label: 'Intro & Syllabus' },
+              { id: 'videos', label: 'Video Learning Centre' },
               { id: 'practice', label: 'Practice & Mock Tests' },
               { id: 'planner', label: 'Daily Planner & Analytics' },
             ].map((t) => (
@@ -210,6 +212,18 @@ export const ExamTrackModule: React.FC<ExamTrackModuleProps> = ({ track }) => {
             </button>
           </div>
         </div>
+      )}
+
+      {tab === 'videos' && (
+        <ModuleVideoCentre
+          moduleId={track}
+          moduleTitle={`Module ${moduleNum} · ${trackName}`}
+          onNavigateAction={(action) => {
+            if (action === 'syllabus' || action === 'practice' || action === 'planner') {
+              setTab(action);
+            }
+          }}
+        />
       )}
 
       {tab === 'practice' && (

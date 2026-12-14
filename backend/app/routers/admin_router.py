@@ -13,8 +13,10 @@ from ..models import (
     LearningResource,
     PracticeQuestion,
     User,
+    VideoLesson,
 )
 from ..rag import extract_text_from_bytes, index_document
+from .videos_router import VALID_MODULE_IDS, resolve_video_media, serialize_video
 
 router = APIRouter(prefix="/api/admin", tags=["admin"])
 
@@ -30,6 +32,11 @@ def admin_overview(
     resources = db.query(LearningResource).order_by(LearningResource.id.desc()).all()
     hackathons = db.query(HackathonEvent).order_by(HackathonEvent.id.desc()).all()
     announcements = db.query(Announcement).order_by(Announcement.created_at.desc()).all()
+    videos = (
+        db.query(VideoLesson)
+        .order_by(VideoLesson.module_id.asc(), VideoLesson.sort_order.asc(), VideoLesson.id.asc())
+        .all()
+    )
 
     return {
         "documents": [
@@ -108,6 +115,7 @@ def admin_overview(
             }
             for a in announcements
         ],
+        "videos": [serialize_video(v) for v in videos],
     }
 
 
@@ -425,5 +433,124 @@ def remove_announcement(a_id: int, admin: User = Depends(require_admin), db: Ses
     if not a:
         raise HTTPException(status_code=404, detail="Announcement not found.")
     db.delete(a)
+    db.commit()
+    return {"deleted": True}
+
+
+class VideoPayload(BaseModel):
+    module_id: str
+    lesson_type: str = "explanation"
+    category: str
+    title: str
+    description: str = ""
+    youtube_url: str = ""
+    thumbnail_url: str = ""
+    duration: str = ""
+    difficulty: str = "Beginner"
+    source_label: str = ""
+    is_official_college: bool = False
+    practice_resources: Optional[List[Dict[str, Any]]] = None
+    sort_order: int = 0
+
+
+def _validate_video_payload(payload: VideoPayload) -> None:
+    if payload.module_id not in VALID_MODULE_IDS:
+        raise HTTPException(status_code=400, detail="Invalid module_id.")
+    if payload.lesson_type not in {"explanation", "preparation"}:
+        raise HTTPException(status_code=400, detail="lesson_type must be 'explanation' or 'preparation'.")
+    if payload.difficulty not in {"Beginner", "Intermediate", "Advanced"}:
+        raise HTTPException(status_code=400, detail="difficulty must be Beginner, Intermediate, or Advanced.")
+    if payload.youtube_url.strip():
+        media = resolve_video_media(payload.youtube_url, payload.thumbnail_url)
+        if not media["youtube_video_id"]:
+            raise HTTPException(
+                status_code=400,
+                detail="Invalid YouTube URL or 11-character video ID. Leave blank to display the Coming Soon placeholder.",
+            )
+
+
+@router.get("/videos")
+def list_admin_videos(admin: User = Depends(require_admin), db: Session = Depends(get_db)):
+    rows = (
+        db.query(VideoLesson)
+        .order_by(VideoLesson.module_id.asc(), VideoLesson.sort_order.asc(), VideoLesson.id.asc())
+        .all()
+    )
+    return [serialize_video(v) for v in rows]
+
+
+@router.post("/videos")
+def create_video(
+    payload: VideoPayload,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    _validate_video_payload(payload)
+    media = resolve_video_media(payload.youtube_url, payload.thumbnail_url)
+    video = VideoLesson(
+        module_id=payload.module_id,
+        lesson_type=payload.lesson_type,
+        category=payload.category.strip(),
+        title=payload.title.strip(),
+        description=payload.description.strip(),
+        youtube_url=media["youtube_url"] or "",
+        youtube_video_id=media["youtube_video_id"],
+        thumbnail_url=media["thumbnail_url"] or "",
+        duration=payload.duration.strip(),
+        difficulty=payload.difficulty,
+        source_label=payload.source_label.strip(),
+        is_official_college=payload.is_official_college,
+        practice_resources_json=payload.practice_resources or [],
+        sort_order=payload.sort_order,
+        created_by=admin.id,
+    )
+    db.add(video)
+    db.commit()
+    db.refresh(video)
+    return serialize_video(video)
+
+
+@router.put("/videos/{video_id}")
+def update_video(
+    video_id: int,
+    payload: VideoPayload,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    video = db.query(VideoLesson).filter(VideoLesson.id == video_id).first()
+    if not video:
+        raise HTTPException(status_code=404, detail="Video not found.")
+    _validate_video_payload(payload)
+    media = resolve_video_media(payload.youtube_url, payload.thumbnail_url)
+    video.module_id = payload.module_id
+    video.lesson_type = payload.lesson_type
+    video.category = payload.category.strip()
+    video.title = payload.title.strip()
+    video.description = payload.description.strip()
+    video.youtube_url = media["youtube_url"] or ""
+    video.youtube_video_id = media["youtube_video_id"]
+    video.thumbnail_url = media["thumbnail_url"] or ""
+    video.duration = payload.duration.strip()
+    video.difficulty = payload.difficulty
+    video.source_label = payload.source_label.strip()
+    video.is_official_college = payload.is_official_college
+    if payload.practice_resources is not None:
+        video.practice_resources_json = payload.practice_resources
+    video.sort_order = payload.sort_order
+    db.commit()
+    db.refresh(video)
+    return serialize_video(video)
+
+
+@router.delete("/videos/{video_id}")
+def delete_video(
+    video_id: int,
+    admin: User = Depends(require_admin),
+    db: Session = Depends(get_db),
+):
+    video = db.query(VideoLesson).filter(VideoLesson.id == video_id).first()
+    if not video:
+        raise HTTPException(status_code=404, detail="Video not found.")
+    db.delete(video)
     db.commit()
     return {"deleted": True}

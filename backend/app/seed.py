@@ -20,6 +20,7 @@ from .models import (
     User,
 )
 from .rag import chunk_text, tokenize
+from .video_seed import seed_videos_if_empty
 from collections import Counter
 
 
@@ -725,3 +726,4 @@ def seed_database(db: Session) -> None:
     )
 
     db.commit()
+    seed_videos_if_empty(db)

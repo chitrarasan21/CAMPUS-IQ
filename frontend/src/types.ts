@@ -122,6 +122,64 @@ export interface HackathonProjectPlan {
   created_at: string;
 }
 
+export type VideoModuleKey =
+  | 'qpa'
+  | 'growth_card'
+  | 'hackathon'
+  | 'coe_growth'
+  | 'coins'
+  | 'mentor'
+  | 'cat'
+  | 'mat';
+
+export interface VideoPracticeResource {
+  title: string;
+  type: string;
+  action?: string;
+  url?: string;
+}
+
+export interface VideoLesson {
+  id: number;
+  module_id: VideoModuleKey;
+  lesson_type: 'explanation' | 'preparation';
+  category: string;
+  title: string;
+  description: string;
+  youtube_url: string;
+  youtube_video_id: string | null;
+  embed_url: string | null;
+  thumbnail_url: string;
+  duration: string;
+  difficulty: 'Beginner' | 'Intermediate' | 'Advanced';
+  source_label: string;
+  is_official_college: boolean;
+  practice_resources: VideoPracticeResource[];
+  sort_order: number;
+  completed: boolean;
+  watch_seconds: number;
+  last_watched_at: string | null;
+  completed_at: string | null;
+  is_watched: boolean;
+}
+
+export interface ModuleVideoProgress {
+  total_videos: number;
+  available_videos: number;
+  completed_videos: number;
+  completion_percent: number;
+}
+
+export interface ModuleVideoResponse {
+  module_id: VideoModuleKey;
+  module_label: string;
+  categories: string[];
+  videos: VideoLesson[];
+  progress: ModuleVideoProgress;
+  recently_watched: VideoLesson[];
+  continue_learning: VideoLesson | null;
+}
+
 export interface ChatCitation {
   title: string;
   module_tag: string;

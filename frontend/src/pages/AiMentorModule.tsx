@@ -7,14 +7,16 @@ import {
   Send,
   Sparkles,
   Trash2,
+  Video,
 } from 'lucide-react';
 import { apiRequest } from '../api';
 import { ChatMessage } from '../types';
 import { MarkdownBlock } from '../components/MarkdownBlock';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const AiMentorModule: React.FC = () => {
-  const [tab, setTab] = useState<'chat' | 'doubt' | 'summarizer' | 'insights'>('chat');
+  const [tab, setTab] = useState<'chat' | 'videos' | 'doubt' | 'summarizer' | 'insights'>('chat');
   const [aiStatus, setAiStatus] = useState<any>(null);
 
   // Chat state
@@ -143,6 +145,7 @@ export const AiMentorModule: React.FC = () => {
         <div className="flex flex-wrap gap-2 pt-2">
           {[
             { id: 'chat', label: 'Conversational RAG Mentor', icon: Sparkles },
+            { id: 'videos', label: 'Video Learning Centre', icon: Video },
             { id: 'doubt', label: 'AI Doubt Solver', icon: HelpCircle },
             { id: 'summarizer', label: 'AI Document Summarizer', icon: FileText },
             { id: 'insights', label: 'Weakness & Progress Insights', icon: Activity },
@@ -260,6 +263,23 @@ export const AiMentorModule: React.FC = () => {
             </form>
           </div>
         </div>
+      )}
+
+      {tab === 'videos' && (
+        <ModuleVideoCentre
+          moduleId="mentor"
+          moduleTitle="Module 06 · AI Personal Mentor"
+          onNavigateAction={(action) => {
+            if (
+              action === 'chat' ||
+              action === 'doubt' ||
+              action === 'summarizer' ||
+              action === 'insights'
+            ) {
+              setTab(action);
+            }
+          }}
+        />
       )}
 
       {tab === 'doubt' && (

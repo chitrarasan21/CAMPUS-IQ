@@ -5,10 +5,11 @@ import { InstitutionalConfigItem } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { PracticeRunner } from '../components/PracticeRunner';
 import { MarkdownBlock } from '../components/MarkdownBlock';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const QpaModule: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
-  const [tab, setTab] = useState<'overview' | 'practice' | 'roadmap'>('overview');
+  const [tab, setTab] = useState<'overview' | 'videos' | 'practice' | 'roadmap'>('overview');
   const [aiPlan, setAiPlan] = useState('');
   const [loadingPlan, setLoadingPlan] = useState(false);
 
@@ -54,9 +55,10 @@ export const QpaModule: React.FC = () => {
               </p>
             </div>
           </div>
-          <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+          <div className="flex flex-wrap gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
             {[
               { id: 'overview', label: 'Portal Concepts & Guide' },
+              { id: 'videos', label: 'Video Learning Centre' },
               { id: 'practice', label: 'Practice & Mock Tests' },
               { id: 'roadmap', label: 'Roadmap & Weak Topics' },
             ].map((t) => (
@@ -135,6 +137,18 @@ export const QpaModule: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {tab === 'videos' && (
+        <ModuleVideoCentre
+          moduleId="qpa"
+          moduleTitle="Module 01 · My QPA"
+          onNavigateAction={(action) => {
+            if (action === 'overview' || action === 'practice' || action === 'roadmap') {
+              setTab(action);
+            }
+          }}
+        />
       )}
 
       {tab === 'practice' && (

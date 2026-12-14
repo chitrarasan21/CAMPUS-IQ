@@ -127,6 +127,109 @@ class CampusIQBackendTests(unittest.TestCase):
         self.assertEqual(plan.status_code, 200)
         self.assertEqual(len(plan.json()["created"]), 2)
 
+    def test_all_eight_modules_have_independent_videos_and_categories(self):
+        expected_modules = [
+            "qpa",
+            "growth_card",
+            "hackathon",
+            "coe_growth",
+            "coins",
+            "mentor",
+            "cat",
+            "mat",
+        ]
+        seen_titles_by_mod = {}
+        for mod in expected_modules:
+            resp = self.client.get(f"/api/videos/module/{mod}", headers=self.student_headers)
+            self.assertEqual(resp.status_code, 200, f"Failed for {mod}: {resp.text}")
+            data = resp.json()
+            self.assertEqual(data["module_id"], mod)
+            self.assertTrue(len(data["videos"]) >= 5, f"Too few videos in {mod}")
+            self.assertTrue(len(data["categories"]) >= 5, f"Too few categories in {mod}")
+            lesson_types = {v["lesson_type"] for v in data["videos"]}
+            self.assertIn("explanation", lesson_types)
+            self.assertIn("preparation", lesson_types)
+            seen_titles_by_mod[mod] = {v["title"] for v in data["videos"]}
+
+        # CAT and MAT must remain strictly independent
+        self.assertEqual(seen_titles_by_mod["cat"].intersection(seen_titles_by_mod["mat"]), set())
+
+    def test_video_progress_tracking_and_admin_crud(self):
+        qpa_videos = self.client.get("/api/videos/module/qpa", headers=self.student_headers).json()["videos"]
+        target_id = qpa_videos[0]["id"]
+
+        # Mark complete as student
+        prog = self.client.post(
+            f"/api/videos/{target_id}/progress",
+            headers=self.student_headers,
+            json={"completed": True, "watched": True},
+        )
+        self.assertEqual(prog.status_code, 200)
+        body = prog.json()
+        self.assertTrue(body["video"]["completed"])
+        self.assertGreaterEqual(body["module_progress"]["completed_videos"], 1)
+
+        # Verify summary endpoint reflects progress
+        summary = self.client.get("/api/videos/progress/summary", headers=self.student_headers)
+        self.assertEqual(summary.status_code, 200)
+        self.assertGreaterEqual(summary.json()["completed_videos"], 1)
+
+        # Student cannot create or delete admin videos
+        denied = self.client.post(
+            "/api/admin/videos",
+            headers=self.student_headers,
+            json={
+                "module_id": "qpa",
+                "lesson_type": "preparation",
+                "category": "Study planning and time management",
+                "title": "Unauthorized Video",
+                "description": "Should fail",
+                "youtube_url": "",
+                "difficulty": "Beginner",
+            },
+        )
+        self.assertEqual(denied.status_code, 403)
+
+        # Admin can create, update (including blank URL placeholder), and delete a video
+        created = self.client.post(
+            "/api/admin/videos",
+            headers=self.admin_headers,
+            json={
+                "module_id": "cat",
+                "lesson_type": "preparation",
+                "category": "Quantitative Aptitude",
+                "title": "Admin Added CAT Quant Session",
+                "description": "Added via Admin Console",
+                "youtube_url": "https://www.youtube.com/watch?v=nnHgylAuqxI",
+                "difficulty": "Intermediate",
+                "duration": "18:40",
+            },
+        )
+        self.assertEqual(created.status_code, 200)
+        vid_id = created.json()["id"]
+        self.assertEqual(created.json()["youtube_video_id"], "nnHgylAuqxI")
+        self.assertEqual(created.json()["embed_url"], "https://www.youtube.com/embed/nnHgylAuqxI?rel=0")
+
+        updated = self.client.put(
+            f"/api/admin/videos/{vid_id}",
+            headers=self.admin_headers,
+            json={
+                "module_id": "cat",
+                "lesson_type": "explanation",
+                "category": "Quantitative Aptitude",
+                "title": "Admin Updated CAT Quant Placeholder",
+                "description": "Pending new recording",
+                "youtube_url": "",
+                "difficulty": "Advanced",
+            },
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertIsNone(updated.json()["youtube_video_id"])
+        self.assertIsNone(updated.json()["embed_url"])
+
+        deleted = self.client.delete(f"/api/admin/videos/{vid_id}", headers=self.admin_headers)
+        self.assertEqual(deleted.status_code, 200)
+
 
 if __name__ == "__main__":
     unittest.main()

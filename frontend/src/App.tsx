@@ -293,9 +293,26 @@ export function App() {
                       ))}
                     </div>
                   )}
+                  {searchResults.videos?.length > 0 && (
+                    <div>
+                      <div className="px-2 py-1 text-[10px] font-bold uppercase text-slate-400">Module Videos</div>
+                      {searchResults.videos.map((v: any) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() => selectModule(v.module_id as ModuleId)}
+                          className="block w-full rounded-lg px-2 py-1.5 text-left hover:bg-violet-500/15"
+                        >
+                          <span className="font-semibold">{v.title}</span>{' '}
+                          <span className="text-slate-500">({v.module_id.toUpperCase()} · {v.category})</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   {!searchResults.modules?.length &&
                     !searchResults.resources?.length &&
-                    !searchResults.documents?.length && (
+                    !searchResults.documents?.length &&
+                    !searchResults.videos?.length && (
                       <div className="px-2 py-2 text-slate-500">No matches found.</div>
                     )}
                 </div>
@@ -326,7 +343,7 @@ export function App() {
         </header>
 
         {/* Active Module Content */}
-        <main className="mx-auto w-full max-w-7xl flex-1 p-4 sm:p-6">
+        <main className="mx-auto w-full max-w-7xl flex-1 p-4 pb-20 sm:p-6 sm:pb-20">
           {activeModule === 'dashboard' && <DashboardPage onNavigate={selectModule} />}
           {activeModule === 'qpa' && <QpaModule />}
           {activeModule === 'growth_card' && <GrowthCardModule />}

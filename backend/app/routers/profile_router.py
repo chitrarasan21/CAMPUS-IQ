@@ -16,6 +16,7 @@ from ..models import (
     RewardActivityLog,
     StudyPlanItem,
     User,
+    VideoLesson,
 )
 from .auth_router import _serialize_user
 
@@ -255,6 +256,16 @@ def global_search(
         .limit(4)
         .all()
     )
+    videos = (
+        db.query(VideoLesson)
+        .filter(
+            VideoLesson.title.ilike(term)
+            | VideoLesson.category.ilike(term)
+            | VideoLesson.description.ilike(term)
+        )
+        .limit(6)
+        .all()
+    )
 
     modules = [
         {"key": "qpa", "title": "My QPA", "desc": "QPA preparation, portal concepts, coding & mock tests"},
@@ -296,5 +307,16 @@ def global_search(
         "hackathons": [
             {"id": h.id, "title": h.title, "theme": h.theme, "deadline": h.deadline}
             for h in hackathons
+        ],
+        "videos": [
+            {
+                "id": v.id,
+                "module_id": v.module_id,
+                "title": v.title,
+                "category": v.category,
+                "difficulty": v.difficulty,
+                "lesson_type": v.lesson_type,
+            }
+            for v in videos
         ],
     }

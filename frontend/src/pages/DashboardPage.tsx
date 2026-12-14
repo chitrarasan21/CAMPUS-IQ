@@ -5,14 +5,17 @@ import {
   Bell,
   BookOpen,
   CalendarClock,
+  CheckCircle2,
   Coins,
   Cpu,
   Flame,
   Layers,
+  Play,
   Rocket,
   Sparkles,
   Target,
   TrendingUp,
+  Video,
 } from 'lucide-react';
 import { apiRequest } from '../api';
 import { ModuleId } from '../types';
@@ -25,11 +28,18 @@ interface DashboardPageProps {
 
 export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   const [data, setData] = useState<any>(null);
+  const [videoSummary, setVideoSummary] = useState<any>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiRequest('/dashboard')
-      .then(setData)
+    Promise.all([
+      apiRequest('/dashboard'),
+      apiRequest('/videos/progress/summary').catch(() => null),
+    ])
+      .then(([dash, vidSum]) => {
+        setData(dash);
+        setVideoSummary(vidSum);
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -238,6 +248,67 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
           ))}
         </div>
       </div>
+
+      {/* Continue Learning & Module Video Progress */}
+      {videoSummary && (
+        <div className="glass-card rounded-2xl p-5 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Video className="h-5 w-5 text-violet-500" />
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Continue Learning · Module Video Progress
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400">
+                  {videoSummary.completed_videos} of {videoSummary.total_videos} module videos completed ({videoSummary.completion_percent}%)
+                </p>
+              </div>
+            </div>
+            {videoSummary.continue_learning && (
+              <button
+                type="button"
+                onClick={() => onNavigate(videoSummary.continue_learning.module_id as ModuleId)}
+                className="brand-gradient inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-white shadow"
+              >
+                <Play className="h-3.5 w-3.5" />
+                Resume: {videoSummary.continue_learning.title}
+              </button>
+            )}
+          </div>
+
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {(videoSummary.by_module || []).map((m: any) => (
+              <button
+                key={m.module_id}
+                type="button"
+                onClick={() => onNavigate(m.module_id as ModuleId)}
+                className="rounded-xl border border-slate-200/80 bg-white/60 p-3 text-left transition hover:border-violet-500/50 dark:border-slate-800 dark:bg-slate-900/60"
+              >
+                <div className="flex items-center justify-between text-xs font-bold text-slate-900 dark:text-white">
+                  <span className="truncate">{m.module_label}</span>
+                  <span className="font-mono text-violet-600 dark:text-violet-300">
+                    {m.completion_percent}%
+                  </span>
+                </div>
+                <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800">
+                  <div
+                    className="brand-gradient h-full rounded-full"
+                    style={{ width: `${Math.min(100, m.completion_percent)}%` }}
+                  />
+                </div>
+                <div className="mt-1.5 flex items-center justify-between text-[11px] text-slate-500">
+                  <span>
+                    {m.completed_videos}/{m.total_videos} done
+                  </span>
+                  {m.completion_percent === 100 && m.total_videos > 0 && (
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500" />
+                  )}
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* Bottom 3-Column Row: Upcoming, Achievements, Announcements */}
       <div className="grid gap-6 lg:grid-cols-3">

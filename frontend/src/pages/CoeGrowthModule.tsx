@@ -5,9 +5,11 @@ import { InstitutionalConfigItem } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { PracticeRunner } from '../components/PracticeRunner';
 import { MarkdownBlock } from '../components/MarkdownBlock';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const CoeGrowthModule: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
+  const [tab, setTab] = useState<'overview' | 'videos'>('overview');
   const [plan, setPlan] = useState('');
   const [loadingPlan, setLoadingPlan] = useState(false);
 
@@ -51,9 +53,41 @@ export const CoeGrowthModule: React.FC = () => {
               </p>
             </div>
           </div>
-          <VerificationBadge status="needs_verification" label="Admin-Configurable Module" />
+          <div className="flex flex-wrap items-center gap-2">
+            <VerificationBadge status="needs_verification" label="Admin-Configurable Module" />
+            <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+              {[
+                { id: 'overview', label: 'Framework & Practice' },
+                { id: 'videos', label: 'Video Learning Centre' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id as any)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    tab === t.id
+                      ? 'brand-gradient text-white shadow'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
+      {tab === 'videos' ? (
+        <ModuleVideoCentre
+          moduleId="coe_growth"
+          moduleTitle="Module 03 · COE Growth"
+          onNavigateAction={(action) => {
+            if (action === 'overview' || action === 'practice') setTab('overview');
+          }}
+        />
+      ) : (
+        <>
 
       <div className="grid gap-6 lg:grid-cols-2">
         <div className="glass-card rounded-2xl p-5 space-y-3">
@@ -113,6 +147,8 @@ export const CoeGrowthModule: React.FC = () => {
       </div>
 
       <PracticeRunner track="coe" trackLabel="COE Growth" onAttemptSaved={load} />
+        </>
+      )}
     </div>
   );
 };

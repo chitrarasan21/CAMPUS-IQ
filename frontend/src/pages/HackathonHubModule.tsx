@@ -4,11 +4,12 @@ import { apiRequest } from '../api';
 import { HackathonEvent, HackathonProjectPlan } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { MarkdownBlock } from '../components/MarkdownBlock';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const HackathonHubModule: React.FC = () => {
   const [events, setEvents] = useState<HackathonEvent[]>([]);
   const [plans, setPlans] = useState<HackathonProjectPlan[]>([]);
-  const [tab, setTab] = useState<'guide' | 'ideas' | 'mentor'>('guide');
+  const [tab, setTab] = useState<'guide' | 'videos' | 'ideas' | 'mentor'>('guide');
 
   // Idea generator
   const [theme, setTheme] = useState('AI for Student Productivity & Accessibility');
@@ -109,9 +110,10 @@ export const HackathonHubModule: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+          <div className="flex flex-wrap gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
             {[
               { id: 'guide', label: 'Beginner Guide & Events' },
+              { id: 'videos', label: 'Video Learning Centre' },
               { id: 'ideas', label: 'AI Idea Generator & Plans' },
               { id: 'mentor', label: 'AI Hackathon Mentor' },
             ].map((t) => (
@@ -210,6 +212,18 @@ export const HackathonHubModule: React.FC = () => {
             </div>
           </div>
         </div>
+      )}
+
+      {tab === 'videos' && (
+        <ModuleVideoCentre
+          moduleId="hackathon"
+          moduleTitle="Module 04 · Hackathon Hub"
+          onNavigateAction={(action) => {
+            if (action === 'guide' || action === 'ideas' || action === 'mentor') {
+              setTab(action);
+            }
+          }}
+        />
       )}
 
       {tab === 'ideas' && (

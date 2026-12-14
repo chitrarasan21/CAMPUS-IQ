@@ -3,9 +3,11 @@ import { CheckCircle2, Coins, HelpCircle, PlusCircle, ShieldCheck } from 'lucide
 import { apiRequest } from '../api';
 import { InstitutionalConfigItem } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const CoinsModule: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
+  const [tab, setTab] = useState<'overview' | 'videos'>('overview');
   const [activityName, setActivityName] = useState('');
   const [category, setCategory] = useState('academic');
   const [saving, setSaving] = useState(false);
@@ -56,12 +58,44 @@ export const CoinsModule: React.FC = () => {
               </p>
             </div>
           </div>
-          <VerificationBadge
-            status={isVerified ? 'verified' : 'needs_verification'}
-            label={isVerified ? 'Official Coin Policy Published' : 'No Invented Coin Values'}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <VerificationBadge
+              status={isVerified ? 'verified' : 'needs_verification'}
+              label={isVerified ? 'Official Coin Policy Published' : 'No Invented Coin Values'}
+            />
+            <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+              {[
+                { id: 'overview', label: 'Policy & Reward Log' },
+                { id: 'videos', label: 'Video Learning Centre' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id as any)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    tab === t.id
+                      ? 'brand-gradient text-white shadow'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
+      {tab === 'videos' ? (
+        <ModuleVideoCentre
+          moduleId="coins"
+          moduleTitle="Module 05 · Coins & Rewards"
+          onNavigateAction={(action) => {
+            if (action === 'overview') setTab('overview');
+          }}
+        />
+      ) : (
+        <>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="glass-card rounded-2xl p-5 lg:col-span-7 space-y-4">
@@ -173,6 +207,8 @@ export const CoinsModule: React.FC = () => {
           </div>
         </div>
       </div>
+        </>
+      )}
     </div>
   );
 };

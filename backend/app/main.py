@@ -16,8 +16,9 @@ from .routers import (
     modules_router,
     profile_router,
     resources_router,
+    videos_router,
 )
-from .seed import seed_database
+from .seed import seed_database, seed_videos_if_empty
 
 app = FastAPI(
     title="CampusIQ API",
@@ -41,6 +42,7 @@ def on_startup():
     db = SessionLocal()
     try:
         seed_database(db)
+        seed_videos_if_empty(db)
     finally:
         db.close()
 
@@ -58,6 +60,7 @@ app.include_router(hackathons_router.router)
 app.include_router(resources_router.router)
 app.include_router(ai_router.router)
 app.include_router(admin_router.router)
+app.include_router(videos_router.router)
 
 FRONTEND_DIST = Path(__file__).resolve().parent.parent.parent / "frontend" / "dist"
 if FRONTEND_DIST.exists():

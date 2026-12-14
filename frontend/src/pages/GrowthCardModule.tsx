@@ -5,9 +5,11 @@ import { InstitutionalConfigItem } from '../types';
 import { VerificationBadge } from '../components/VerificationBadge';
 import { ProgressRing } from '../components/Charts';
 import { MarkdownBlock } from '../components/MarkdownBlock';
+import { ModuleVideoCentre } from '../components/ModuleVideoCentre';
 
 export const GrowthCardModule: React.FC = () => {
   const [overview, setOverview] = useState<any>(null);
+  const [tab, setTab] = useState<'overview' | 'videos'>('overview');
   const [aiAdvice, setAiAdvice] = useState('');
   const [loadingAi, setLoadingAi] = useState(false);
 
@@ -51,9 +53,41 @@ export const GrowthCardModule: React.FC = () => {
               </p>
             </div>
           </div>
-          <VerificationBadge status="needs_verification" label="No Invented Formulas" />
+          <div className="flex flex-wrap items-center gap-2">
+            <VerificationBadge status="needs_verification" label="No Invented Formulas" />
+            <div className="flex gap-2 rounded-xl bg-slate-200/70 p-1 dark:bg-slate-900/80">
+              {[
+                { id: 'overview', label: 'Overview & Metrics' },
+                { id: 'videos', label: 'Video Learning Centre' },
+              ].map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setTab(t.id as any)}
+                  className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                    tab === t.id
+                      ? 'brand-gradient text-white shadow'
+                      : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </div>
+
+      {tab === 'videos' ? (
+        <ModuleVideoCentre
+          moduleId="growth_card"
+          moduleTitle="Module 02 · Growth Card"
+          onNavigateAction={(action) => {
+            if (action === 'overview') setTab('overview');
+          }}
+        />
+      ) : (
+        <>
 
       <div className="grid gap-6 lg:grid-cols-12">
         <div className="glass-card rounded-2xl p-5 lg:col-span-4 space-y-4">
@@ -139,6 +173,8 @@ export const GrowthCardModule: React.FC = () => {
           </div>
         )}
       </div>
+        </>
+      )}
     </div>
   );
 };

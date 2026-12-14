@@ -29,6 +29,7 @@ class User(Base):
     hackathon_plans = relationship("HackathonProjectPlan", back_populates="user", cascade="all, delete-orphan")
     chat_messages = relationship("ChatMessage", back_populates="user", cascade="all, delete-orphan")
     reward_logs = relationship("RewardActivityLog", back_populates="user", cascade="all, delete-orphan")
+    video_progress = relationship("VideoProgress", back_populates="user", cascade="all, delete-orphan")
 
 
 class KnowledgeDocument(Base):
@@ -238,3 +239,44 @@ class RewardActivityLog(Base):
     created_at = Column(DateTime, default=datetime.utcnow)
 
     user = relationship("User", back_populates="reward_logs")
+
+
+class VideoLesson(Base):
+    __tablename__ = "video_lessons"
+
+    id = Column(Integer, primary_key=True, index=True)
+    module_id = Column(String(64), index=True, nullable=False)  # qpa | growth_card | hackathon | coe_growth | coins | mentor | cat | mat
+    lesson_type = Column(String(32), default="explanation", index=True)  # explanation | preparation
+    category = Column(String(128), index=True, nullable=False)
+    title = Column(String(255), nullable=False)
+    description = Column(Text, default="")
+    youtube_url = Column(String(512), default="")
+    youtube_video_id = Column(String(32), nullable=True)
+    thumbnail_url = Column(String(512), default="")
+    duration = Column(String(32), default="")
+    difficulty = Column(String(32), default="Beginner", index=True)  # Beginner | Intermediate | Advanced
+    source_label = Column(String(128), default="")
+    is_official_college = Column(Boolean, default=False)
+    practice_resources_json = Column(JSON, default=list)
+    sort_order = Column(Integer, default=0)
+    created_by = Column(Integer, ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+    updated_at = Column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
+
+    progress_records = relationship("VideoProgress", back_populates="video", cascade="all, delete-orphan")
+
+
+class VideoProgress(Base):
+    __tablename__ = "video_progress"
+
+    id = Column(Integer, primary_key=True, index=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    video_id = Column(Integer, ForeignKey("video_lessons.id", ondelete="CASCADE"), index=True, nullable=False)
+    module_id = Column(String(64), index=True, nullable=False)
+    completed = Column(Boolean, default=False)
+    watch_seconds = Column(Integer, default=0)
+    last_watched_at = Column(DateTime, default=datetime.utcnow)
+    completed_at = Column(DateTime, nullable=True)
+
+    user = relationship("User", back_populates="video_progress")
+    video = relationship("VideoLesson", back_populates="progress_records")
